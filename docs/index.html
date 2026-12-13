@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P2P-VGGT · AAAI 2027</title>
+<meta name="description" content="P2P-VGGT adapts a perspective reconstruction model to panoramas. Explore point clouds and read the supplementary material for our AAAI 2027 paper.">
+<link rel="canonical" href="https://houguanli.github.io/P2P-VGGT/">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">P2P-VGGT</a>
+  <nav aria-label="Project"><a href="#results">Results</a><a href="#method">Method</a><a href="#supplement">Supplement</a></nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+  <p class="venue">AAAI 2027</p>
+  <h1 id="title"><span>P2P-VGGT</span>From Perspective to Panorama in<br class="wide"> <b>Feed-Forward</b> 3D Reconstruction</h1>
+  <p class="authors"><span>Guanli Hou<sup>1*</sup></span> <span>Jiaze Li<sup>1*</sup></span> <span>Kehong Gong<sup>2</sup></span> <span>Wen Zhengyu<sup>1</sup></span> <span>Peng Song<sup>3</sup></span> <span>Ying He<sup>1†</sup></span></p>
+  <p class="affils"><span><sup>1</sup>Nanyang Technological University</span> <span><sup>2</sup>National University of Singapore</span> <span><sup>3</sup>Singapore University of Technology and Design</span></p>
+  <p class="note">* Equal contribution &nbsp; · &nbsp; † Corresponding author</p>
+  <div class="primary"><a class="button" href="supplementary.pdf"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2zM14 2v6h5M9 12h6M9 16h6"/></svg>Supplementary material</a><a class="download" download="P2P-VGGT-supplementary.pdf" href="supplementary.pdf" aria-label="Download supplementary PDF" title="Download PDF"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div>
+  <p class="note info">PDF &nbsp; / &nbsp; 10 pages &nbsp; / &nbsp; 9.7 MB</p>
+</section>
+<section id="results">
+  <div class="row"><h2>Point clouds</h2>
+  <div class="switch" role="group" aria-label="Compare reconstructions" hidden>
+    <button type="button" aria-pressed="true" data-mode="ours">P2P-VGGT</button><button type="button" aria-pressed="false" data-mode="gt">Ground truth</button>
+  </div></div>
+  <div class="examples">
+    <figure><img src="assets/panocity-ours.jpg" width="500" height="500" alt="P2P-VGGT reconstruction of a road and building" data-scene="panocity"><figcaption>PanoCity <span>Multiple panoramas</span></figcaption></figure>
+    <figure><img src="assets/stanford-ours.jpg" width="500" height="500" alt="P2P-VGGT reconstruction of a corridor" data-scene="stanford"><figcaption>Stanford 2D-3D-S <span>Single panorama</span></figcaption></figure>
+    <figure><img src="assets/structured3d-ours.jpg" width="500" height="500" alt="P2P-VGGT reconstruction of an indoor room" data-scene="structured3d"><figcaption>Structured3D <span>Single panorama</span></figcaption></figure>
+  </div>
+</section>
+<section id="method">
+  <div class="row"><h2>How it works</h2><a href="assets/pipeline.png" class="enlarge">Enlarge figure ↗</a></div>
+  <p class="body">P2P-VGGT splits each panorama into calibrated perspective windows so a pretrained VGGT-Ω model can process them. Patches that cover the same part of the sphere share information. The model combines the windows to predict one camera pose and a depth map for each panorama, then uses both to reconstruct the scene in a shared 3D frame.</p>
+  <a href="assets/pipeline.png"><img class="pipeline" loading="lazy" src="assets/pipeline.png" width="2560" height="990" alt="Pipeline from panoramic images through calibrated windows, spherical patch context aggregation and geometry-conditioned residual adapters to cameras, depth maps and 3D points."></a>
+</section>
+<section id="supplement">
+  <div class="row"><h2>Supplementary material</h2></div>
+  <ul>
+  <li><a href="supplementary.pdf#page=1"><span>Training schedule and loss functions</span><small>pp. 1–2 ↗</small></a></li>
+  <li><a href="supplementary.pdf#page=2"><span>Evaluation protocols and reconstruction metrics</span><small>pp. 2–3 ↗</small></a></li>
+  <li><a href="supplementary.pdf#page=4"><span>Point clouds and depth-error maps</span><small>pp. 4–8 ↗</small></a></li>
+  <li><a href="supplementary.pdf#page=9"><span>Outdoor transfer and window coverage</span><small>pp. 9–10 ↗</small></a></li>
+  </ul>
+</section>
+</main>
+<footer><span>P2P-VGGT &nbsp; / &nbsp; AAAI 2027</span><a href="#title">Back to top ↑</a></footer>
+<script>
+const group = document.querySelector('.switch');
+const buttons = [...group.querySelectorAll('button')];
+const figures = [...document.querySelectorAll('[data-scene]')];
+const images = {};
+for (const btn of buttons) {
+  const mode = btn.dataset.mode;
+  images[mode] = figures.map(el => {
+    const img = new Image();
+    img.src = 'assets/' + el.dataset.scene + '-' + mode + '.jpg';
+    return img;
+  });
+  btn.addEventListener('click', () => {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    figures.forEach((img, i) => {
+      img.src = images[mode][i].src;
+      img.alt = img.alt.replace(/^(P2P-VGGT|Ground truth)/, btn.textContent);
+    });
+  });
+}
+group.hidden = false;
+</script>
+</body>
+</html>
